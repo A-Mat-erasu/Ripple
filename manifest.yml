@@ -1,18 +1,48 @@
 modules:
+  # ---------------------------------------------------------------------------
+  # UI: the "Ripple" panel on every Jira issue. Person B owns the screen
+  # (src/frontend). The panel asks the resolver below for data.
+  # ---------------------------------------------------------------------------
   jira:issuePanel:
-    - key: ripple-hello-world-issue-panel
+    - key: ripple-issue-panel
       resource: main
       resolver:
         function: resolver
       render: native
       title: Ripple
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  # ---------------------------------------------------------------------------
+  # TRIGGER: runs when a Jira issue is updated. Person A owns the logic
+  # (src/triggers). Phase 1 only reacts to resolutions and stores a sample
+  # record. Events can take up to ~3 minutes to arrive.
+  # ---------------------------------------------------------------------------
+  trigger:
+    - key: ripple-issue-updated
+      function: issue-updated
+      events:
+        - avi:jira:updated:issue
+      filter:
+        # Ignore events caused by this app itself so we never loop.
+        ignoreSelf: true
+
   function:
     - key: resolver
       handler: index.handler
+    - key: issue-updated
+      handler: index.onIssueUpdated
+
 resources:
   - key: main
     path: src/frontend/index.jsx
+
+permissions:
+  scopes:
+    # Read issues (used from phase 2 when we gather context).
+    - read:jira-work
+    # Forge Key-Value Store, where impact records live.
+    - storage:app
+
 app:
   runtime:
     name: nodejs26.x

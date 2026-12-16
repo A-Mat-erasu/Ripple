@@ -1,39 +1,33 @@
-# Forge Hello World
+# Ripple
 
-This project contains a Forge app written in Javascript that displays `Hello World!` in a Jira issue panel. 
+An Atlassian Forge app (Codegeist 2026). When Jira work changes, Ripple finds the
+Confluence pages that are now wrong and the Jira issues that depend on it, shows the
+evidence, and helps you fix them. A Rovo agent lets you ask questions and approve fixes.
 
-See [developer.atlassian.com/platform/forge/](https://developer.atlassian.com/platform/forge) for documentation and tutorials explaining Forge.
+Status: phase 1 (walking skeleton). See [docs/PLAN.md](docs/PLAN.md) for the plan and who
+does what, and [docs/CONTRACT.md](docs/CONTRACT.md) for the data shape shared by backend
+and frontend.
 
-## Requirements
+## Layout
 
-See [Set up Forge](https://developer.atlassian.com/platform/forge/set-up-forge/) for instructions to get set up.
+| Path | What | Owner |
+|---|---|---|
+| `manifest.yml` | Forge modules, scopes, runtime | A |
+| `src/triggers/` | Runs when a Jira issue is updated | A |
+| `src/resolvers/` | Backend calls used by the panel | A |
+| `src/services/` | Storage and shared backend logic | A |
+| `src/frontend/` | The Jira issue panel (UI Kit) | B |
+| `docs/` | Plan and contract | both |
 
-## Quick start
+## Commands (run by the app owner)
 
-- Modify your app frontend by editing the `src/frontend/index.jsx` file.
-
-- Modify your app backend by editing the `src/resolvers/index.js` file to define resolver functions. See [Forge resolvers](https://developer.atlassian.com/platform/forge/runtime-reference/custom-ui-resolver/) for documentation on resolver functions.
-
-- Build and deploy your app by running:
 ```
+npm install
+forge lint
 forge deploy
+forge install --upgrade   # needed when scopes or modules change
+forge tunnel              # hot-reload code changes (restart after manifest changes)
+forge logs
 ```
 
-- Install your app in an Atlassian site by running:
-```
-forge install
-```
-
-- Develop your app by running `forge tunnel` to proxy invocations locally:
-```
-forge tunnel
-```
-
-### Notes
-- Use the `forge deploy` command when you want to persist code changes.
-- Use the `forge install` command when you want to install the app on a new site.
-- Once the app is installed on a site, the site picks up the new app changes you deploy without needing to rerun the install command.
-
-## Support
-
-See [Get help](https://developer.atlassian.com/platform/forge/get-help/) for how to get help and provide feedback.
+See [Forge docs](https://developer.atlassian.com/platform/forge/).
