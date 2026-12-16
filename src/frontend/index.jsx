@@ -12,7 +12,6 @@ import ForgeReconciler, {
   EmptyState,
   Heading,
   SectionMessage,
-  Spinner,
   Stack,
   Tab,
   TabList,
@@ -59,6 +58,11 @@ const App = () => {
       const result = USE_MOCK
         ? mockImpactRecord
         : await invoke('getImpact', { issueKey });
+    //   setRecord(result);
+    // } catch (e) {
+    //   setError(String(e));
+    // } finally {
+      console.log('ripple: getImpact returned', result);
       setRecord(result);
     } catch (e) {
       setError(String(e));
@@ -98,8 +102,28 @@ const App = () => {
     }
   };
 
-  if (!context || loading) {
-    return <Spinner label="Checking what this change affects" />;
+  // if (!context || loading) {
+  //   return <Spinner label="Checking what this change affects" />;
+  // }
+    if (!context) {
+    return <Text>Ripple is starting...</Text>;
+  }
+
+  // The panel could not find the issue key where we expected it. Show what Jira
+  // really sent, so we can fix the lookup.
+  if (!issueKey) {
+    return (
+      <SectionMessage
+        title="Ripple could not find the issue key"
+        appearance="warning"
+      >
+        <Text>{JSON.stringify(context.extension ?? context)}</Text>
+      </SectionMessage>
+    );
+  }
+
+  if (loading) {
+    return <Text>Checking what this change affects...</Text>;
   }
 
   if (error) {
@@ -110,13 +134,22 @@ const App = () => {
     );
   }
 
-  if (!record) {
+  if (!record || !Array.isArray(record.docImpacts)) {
     return (
-      <Stack space="space.200">
-        <EmptyState
-          header="Nothing affected yet"
-          description="When this issue is resolved or changes scope, Ripple lists the docs and issues it touches here."
-        />
+      // <Stack space="space.200">
+      //   <EmptyState
+      //     header="Nothing affected yet"
+      //     description="When this issue is resolved or changes scope, Ripple lists the docs and issues it touches here."
+      //   />
+      //   {/* Dev helper. Remove before the demo. */}
+      //   <Button onClick={seedSample}>Create sample impact (dev only)</Button>
+      // </Stack>
+            <Stack space="space.200">
+        <Heading as="h4">Nothing affected yet</Heading>
+        <Text>
+          When this issue is resolved or changes scope, Ripple lists the docs
+          and issues it touches here.
+        </Text>
         {/* Dev helper. Remove before the demo. */}
         <Button onClick={seedSample}>Create sample impact (dev only)</Button>
       </Stack>
