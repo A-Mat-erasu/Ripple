@@ -21,7 +21,7 @@ import IssueImpactCard from './components/IssueImpactCard';
 import { mockImpactRecord } from './mock';
 
 // true = design with fake data. MUST be false before merging to main.
-const USE_MOCK = true;
+const USE_MOCK = false;
 
 // Updates one item's status inside a record (used for mock mode only).
 const withStatus = (record, kind, id, status) => ({
