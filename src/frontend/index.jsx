@@ -1,15 +1,9 @@
 // The Ripple issue panel. Person B owns everything in src/frontend.
-//
-// UI Kit rules (from AGENTS.md): import UI only from '@forge/react'. Do NOT use
-// <div>, <span>, <table> etc. Use Stack, Inline, Text, DynamicTable, ...
-//
-// Data flow: the panel asks the backend (src/resolvers) for the impact record
-// of the issue being viewed. The record shape is defined in docs/CONTRACT.md.
+// UI Kit rules (see AGENTS.md): import UI only from '@forge/react'.
 
 import React, { useCallback, useEffect, useState } from 'react';
 import ForgeReconciler, {
   Button,
-  EmptyState,
   Heading,
   SectionMessage,
   Stack,
@@ -26,23 +20,23 @@ import DocImpactCard from './components/DocImpactCard';
 import IssueImpactCard from './components/IssueImpactCard';
 import { mockImpactRecord } from './mock';
 
-// Flip to true to design the screen with fake data, without needing the
-// trigger or storage to produce anything. Set back to false before committing
-// finished work.
-const USE_MOCK = false;
+// true = design with fake data. MUST be false before merging to main.
+const USE_MOCK = true;
+
+// Updates one item's status inside a record (used for mock mode only).
+const withStatus = (record, kind, id, status) => ({
+  ...record,
+  docImpacts: (record.docImpacts ?? []).map((d) =>
+    kind === 'doc' && d.pageId === id ? { ...d, status } : d
+  ),
+  issueImpacts: (record.issueImpacts ?? []).map((i) =>
+    kind === 'issue' && i.issueKey === id ? { ...i, status } : i
+  ),
+});
 
 const App = () => {
   const context = useProductContext();
-
-  // Where the issue key lives inside the context is not fully documented. We
-  // read the usual place and log the whole extension object once, so if the key
-  // is missing you can see what Jira really sends (`forge logs` / browser console).
   const issueKey = context?.extension?.issue?.key;
-  useEffect(() => {
-    if (context) {
-      console.log('ripple: panel context.extension =', context.extension);
-    }
-  }, [context]);
 
   const [record, setRecord] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -56,13 +50,8 @@ const App = () => {
     setError(null);
     try {
       const result = USE_MOCK
-        ? mockImpactRecord
+        ? JSON.parse(JSON.stringify(mockImpactRecord))
         : await invoke('getImpact', { issueKey });
-    //   setRecord(result);
-    // } catch (e) {
-    //   setError(String(e));
-    // } finally {
-      console.log('ripple: getImpact returned', result);
       setRecord(result);
     } catch (e) {
       setError(String(e));
@@ -75,9 +64,10 @@ const App = () => {
     load();
   }, [load]);
 
-  // Approve / dismiss one item. The backend returns the updated record.
+  // Approve or dismiss one item.
   const setStatus = async (kind, id, status) => {
     if (USE_MOCK) {
+      setRecord((current) => withStatus(current, kind, id, status));
       return;
     }
     try {
@@ -93,7 +83,7 @@ const App = () => {
     }
   };
 
-  // DEV ONLY: create a sample record without waiting for the trigger.
+  // DEV ONLY: create a sample record. Remove before the demo.
   const seedSample = async () => {
     try {
       setRecord(await invoke('seedSampleImpact', { issueKey }));
@@ -102,15 +92,10 @@ const App = () => {
     }
   };
 
-  // if (!context || loading) {
-  //   return <Spinner label="Checking what this change affects" />;
-  // }
-    if (!context) {
+  if (!context) {
     return <Text>Ripple is starting...</Text>;
   }
 
-  // The panel could not find the issue key where we expected it. Show what Jira
-  // really sent, so we can fix the lookup.
   if (!issueKey) {
     return (
       <SectionMessage
@@ -134,18 +119,11 @@ const App = () => {
     );
   }
 
-  if (!record || !Array.isArray(record.docImpacts)) {
+  const docs = record?.docImpacts;
+  if (!record || !Array.isArray(docs)) {
     return (
-      // <Stack space="space.200">
-      //   <EmptyState
-      //     header="Nothing affected yet"
-      //     description="When this issue is resolved or changes scope, Ripple lists the docs and issues it touches here."
-      //   />
-      //   {/* Dev helper. Remove before the demo. */}
-      //   <Button onClick={seedSample}>Create sample impact (dev only)</Button>
-      // </Stack>
-            <Stack space="space.200">
-        <Heading as="h4">Nothing affected yet</Heading>
+      <Stack space="space.200">
+        <Heading size="medium">Nothing affected yet</Heading>
         <Text>
           When this issue is resolved or changes scope, Ripple lists the docs
           and issues it touches here.
@@ -156,17 +134,24 @@ const App = () => {
     );
   }
 
+  const issues = record.issueImpacts ?? [];
+  const openDocs = docs.filter((d) => d.status === 'open').length;
+
   return (
     <Stack space="space.200">
-      <Heading as="h4">This change affects</Heading>
+      <Heading size="medium">This change affects</Heading>
+      <Text>
+        {openDocs} of {docs.length} pages waiting for your review
+      </Text>
       <Tabs id="ripple-tabs">
         <TabList>
-          <Tab>Docs ({record.docImpacts.length})</Tab>
-          <Tab>Issues and teams ({record.issueImpacts.length})</Tab>
+          <Tab>Docs ({docs.length})</Tab>
+          <Tab>Issues and teams ({issues.length})</Tab>
         </TabList>
         <TabPanel>
-          <Stack space="space.200">
-            {record.docImpacts.map((impact) => (
+          <Stack space="space.300">
+            {docs.length === 0 && <Text>No pages are affected.</Text>}
+            {docs.map((impact) => (
               <DocImpactCard
                 key={impact.pageId}
                 impact={impact}
@@ -178,8 +163,9 @@ const App = () => {
           </Stack>
         </TabPanel>
         <TabPanel>
-          <Stack space="space.200">
-            {record.issueImpacts.map((impact) => (
+          <Stack space="space.300">
+            {issues.length === 0 && <Text>No issues are affected.</Text>}
+            {issues.map((impact) => (
               <IssueImpactCard
                 key={impact.issueKey}
                 impact={impact}
