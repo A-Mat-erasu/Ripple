@@ -1,15 +1,14 @@
-// One outdated-doc finding: the old sentence, the evidence, the suggested fix.
-// Person B owns this. This is the "hero" visual of the app, so it is the first
-// place to spend design effort.
+// One outdated-doc finding: the old sentence, the suggested fix, and the
+// evidence. Person B owns this. This is the "hero" visual of the app.
 
 import React from 'react';
 import {
   Button,
   ButtonGroup,
-  Em,
   Inline,
   Link,
   Lozenge,
+  SectionMessage,
   Stack,
   Strike,
   Strong,
@@ -20,7 +19,16 @@ import {
 const STATUS_APPEARANCE = {
   open: 'inprogress',
   approved: 'success',
+  applied: 'success',
   dismissed: 'default',
+};
+
+// Friendly labels shown to the user.
+const STATUS_LABEL = {
+  open: 'Needs review',
+  approved: 'Approved',
+  applied: 'Applied',
+  dismissed: 'Dismissed',
 };
 
 const DocImpactCard = ({ impact, onSetStatus }) => (
@@ -28,25 +36,25 @@ const DocImpactCard = ({ impact, onSetStatus }) => (
     <Inline space="space.100" alignBlock="center">
       <Strong>{impact.pageTitle}</Strong>
       <Lozenge appearance={STATUS_APPEARANCE[impact.status] ?? 'default'}>
-        {impact.status}
+        {STATUS_LABEL[impact.status] ?? impact.status}
       </Lozenge>
     </Inline>
 
-    <Text>
-      <Em>Page currently says</Em>
-    </Text>
-    <Text>
-      <Strike>{impact.oldText}</Strike>
-    </Text>
+    {/* Red box: what the page says now. */}
+    <SectionMessage title="Page currently says" appearance="error">
+      <Text>
+        <Strike>{impact.oldText}</Strike>
+      </Text>
+    </SectionMessage>
 
-    <Text>
-      <Em>Suggested</Em>
-    </Text>
-    <Text>
-      <Strong>{impact.suggestedText}</Strong>
-    </Text>
+    {/* Green box: what Ripple suggests instead. */}
+    <SectionMessage title="Suggested fix" appearance="success">
+      <Text>
+        <Strong>{impact.suggestedText}</Strong>
+      </Text>
+    </SectionMessage>
 
-    <Text>Why: {impact.evidence}</Text>
+    <Text>Evidence from the ticket: {impact.evidence}</Text>
 
     <Inline space="space.200" alignBlock="center">
       <Link href={impact.pageUrl} openNewTab>
