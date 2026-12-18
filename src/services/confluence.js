@@ -14,12 +14,40 @@ function htmlToText(html = '') {
     .trim();
 }
 
-export async function searchPages(phrases, perQuery = 5, cap = 10) {
+// export async function searchPages(phrases, perQuery = 5, cap = 10) {
+//   const found = new Map();
+//   for (const phrase of phrases) {
+//     const safe = phrase.replace(/["\\]/g, ' ').trim();
+//     if (!safe) continue;
+//     const cql = `type = page AND text ~ "${safe}"`;
+//     const res = await api
+//       .asApp()
+//       .requestConfluence(route`/wiki/rest/api/search?cql=${cql}&limit=${perQuery}`);
+//     if (!res.ok) {
+//       console.warn(`ripple: search failed for "${safe}": HTTP ${res.status}`);
+//       continue;
+//     }
+//     const data = await res.json();
+//     for (const hit of data.results || []) {
+//       const id = hit.content?.id;
+//       if (id && !found.has(id)) found.set(id, hit.content.title || hit.title);
+//     }
+//     if (found.size >= cap) break;
+//   }
+//   return [...found.entries()].slice(0, cap).map(([id, title]) => ({ id, title }));
+// }
+
+// Runs one CQL text search per term and merges the results. A page that matches
+// more terms ranks higher. Returns the top `cap` as [{ id, title, score }].
+// Recall matters more than precision here: the judge step removes wrong pages.
+export async function searchPages(terms, perQuery = 10, cap = 8) {
   const found = new Map();
-  for (const phrase of phrases) {
-    const safe = phrase.replace(/["\\]/g, ' ').trim();
+
+  for (const term of terms) {
+    const safe = term.replace(/["\\]/g, ' ').trim();
     if (!safe) continue;
     const cql = `type = page AND text ~ "${safe}"`;
+
     const res = await api
       .asApp()
       .requestConfluence(route`/wiki/rest/api/search?cql=${cql}&limit=${perQuery}`);
@@ -28,13 +56,24 @@ export async function searchPages(phrases, perQuery = 5, cap = 10) {
       continue;
     }
     const data = await res.json();
+    console.log(
+      `ripple: term "${safe}" matched`,
+      JSON.stringify((data.results || []).map((h) => h.content?.title || h.title))
+    );
     for (const hit of data.results || []) {
       const id = hit.content?.id;
-      if (id && !found.has(id)) found.set(id, hit.content.title || hit.title);
+      if (!id) continue;
+      const entry = found.get(id) || {
+        id,
+        title: hit.content.title || hit.title,
+        score: 0,
+      };
+      entry.score += 1;
+      found.set(id, entry);
     }
-    if (found.size >= cap) break;
   }
-  return [...found.entries()].slice(0, cap).map(([id, title]) => ({ id, title }));
+
+  return [...found.values()].sort((a, b) => b.score - a.score).slice(0, cap);
 }
 
 export async function getPage(pageId) {
