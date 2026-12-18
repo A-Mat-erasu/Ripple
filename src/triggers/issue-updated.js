@@ -40,7 +40,10 @@ export async function onIssueUpdated(event) {
       'ripple: candidate pages',
       JSON.stringify(pages.map((p) => p.pageTitle))
     );
-
+      console.log(
+      'ripple: page urls',
+      JSON.stringify(pages.map((p) => `${p.pageTitle} -> ${p.pageUrl}`))
+    );
     const docImpacts = await judgePages(issue, pages);
 
     await saveImpact({

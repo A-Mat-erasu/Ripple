@@ -11,7 +11,9 @@ Do NOT flag:
 - Pages that only mention the topic without stating the old value or behaviour.
 - Numbers that measure something different from what the ticket changes (a different unit or subject).
 - Unrelated pages.
-- Anything you are not sure about. When in doubt, return an empty array.
+- Statements you cannot connect to what the ticket changes.
+
+If a sentence on the page clearly states the OLD value or behaviour that the ticket changes (same subject, same unit), you MUST flag it. Do not skip it just because the rest of the page is unrelated.
 
 OUTPUT FORMAT
 Return ONLY a JSON array. Return [] if nothing is outdated. Return at most ONE object, for the clearest outdated statement. The object has exactly these keys:

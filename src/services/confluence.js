@@ -2,7 +2,14 @@ import api, { route } from '@forge/api';
 
 function htmlToText(html = '') {
   return html
+    // Code blocks keep their text inside CDATA. Unwrap it before tags are
+    // stripped, otherwise the whole block is deleted.
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, (_, inner) =>
+      inner.replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    )
+    .replace(/<\/ac:structured-macro>/gi, '\n')
     .replace(/<\/(p|h[1-6]|li|tr|div)>/gi, '\n')
+    .replace(/<\/(td|th)>/gi, ' | ')
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<[^>]+>/g, '')
     .replace(/&nbsp;/g, ' ')

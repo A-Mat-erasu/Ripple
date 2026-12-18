@@ -13,17 +13,26 @@ async function judgePage(issue, page) {
     page.text,
   ].join('\n');
 
-  let parsed;
+  let raw = '';
   try {
-    parsed = parseJson(await askClaude(JUDGE_SYSTEM, user, 700));
+    raw = await askClaude(JUDGE_SYSTEM, user, 700);
   } catch (e) {
     console.warn(`ripple: judge call failed for "${page.pageTitle}": ${e.message}`);
     return null;
   }
 
-  const finding = Array.isArray(parsed) ? parsed[0] : null;
+  const parsed = parseJson(raw);
+  if (!Array.isArray(parsed)) {
+    console.warn(
+      `ripple: judge: "${page.pageTitle}" UNREADABLE reply:`,
+      String(raw).slice(0, 300)
+    );
+    return null;
+  }
+
+  const finding = parsed[0];
   if (!finding) {
-    console.log(`ripple: judge: "${page.pageTitle}" -> not outdated`);
+    console.log(`ripple: judge: "${page.pageTitle}" -> not outdated (model said [])`);
     return null;
   }
 
