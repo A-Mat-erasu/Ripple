@@ -11,7 +11,11 @@ modules:
       render: native
       title: Ripple
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
-
+  #Adding LLM    
+  llm:
+    - key: main-llm
+      model:
+        - claude
   # ---------------------------------------------------------------------------
   # TRIGGER: runs when a Jira issue is updated. Person A owns the logic
   # (src/triggers). Phase 1 only reacts to resolutions and stores a sample
@@ -40,6 +44,11 @@ permissions:
   scopes:
     # Read issues (used from phase 2 when we gather context).
     - read:jira-work
+    # Read confluence data 
+    - read:page:confluence
+    - read:user:confluence
+    - read:content-details:confluence
+    - read:space:confluence
     # Forge Key-Value Store, where impact records live.
     - storage:app
 
@@ -49,3 +58,4 @@ app:
     memoryMB: 256
     architecture: arm64
   id: ari:cloud:ecosystem::app/5b631f9a-8808-4355-a672-27c6d864342b
+
