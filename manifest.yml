@@ -42,6 +42,7 @@ permissions:
     - read:jira-work
     # Forge Key-Value Store, where impact records live.
     - storage:app
+    - write:page:confluence
 
 app:
   runtime:
