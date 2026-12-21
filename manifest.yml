@@ -51,6 +51,7 @@ permissions:
     - read:space:confluence
     # Forge Key-Value Store, where impact records live.
     - storage:app
+    - write:page:confluence
 
 app:
   runtime:

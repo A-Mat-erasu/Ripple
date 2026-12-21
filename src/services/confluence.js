@@ -98,3 +98,51 @@ export async function getPage(pageId) {
     text: htmlToText(page.body?.storage?.value),
   };
 }
+
+const escapeHtml = (s) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// Replaces one sentence in a page and saves it as a new version.
+export async function replaceInPage(pageId, oldText, newText) {
+  const res = await api
+    .asApp()
+    .requestConfluence(route`/wiki/api/v2/pages/${pageId}?body-format=storage`);
+  if (!res.ok) throw new Error(`Could not read page ${pageId}: HTTP ${res.status}`);
+  const page = await res.json();
+  const html = page.body?.storage?.value ?? '';
+
+  // The page body is HTML, so try the plain sentence and the escaped one.
+  let from = oldText;
+  let to = newText;
+  if (!html.includes(from)) {
+    from = escapeHtml(oldText);
+    to = escapeHtml(newText);
+  }
+  if (!html.includes(from)) {
+    throw new Error(
+      'Ripple could not find that sentence on the page. It may have been edited already.'
+    );
+  }
+  const updated = html.replace(from, () => to);
+
+  const put = await api.asApp().requestConfluence(
+    route`/wiki/api/v2/pages/${pageId}`,
+    {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: pageId,
+        status: 'current',
+        title: page.title,
+        body: { representation: 'storage', value: updated },
+        version: {
+          number: page.version.number + 1,
+          message: 'Updated by Ripple',
+        },
+      }),
+    }
+  );
+  if (!put.ok) {
+    throw new Error(`Could not update page ${pageId}: HTTP ${put.status}`);
+  }
+}
