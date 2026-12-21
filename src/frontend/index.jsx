@@ -41,6 +41,8 @@ const App = () => {
   const [record, setRecord] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [busyId, setBusyId] = useState(null);
+  const [actionError, setActionError] = useState(null);
 
   const load = useCallback(async () => {
     if (!issueKey) {
@@ -64,22 +66,27 @@ const App = () => {
     load();
   }, [load]);
 
-  // Approve or dismiss one item.
+  // Approve or dismiss one item. Approving a doc edits the real page.
   const setStatus = async (kind, id, status) => {
+    setActionError(null);
+    const applies = kind === 'doc' && status === 'approved';
+
     if (USE_MOCK) {
-      setRecord((current) => withStatus(current, kind, id, status));
+      setRecord((current) =>
+        withStatus(current, kind, id, applies ? 'applied' : status)
+      );
       return;
     }
+    setBusyId(id);
     try {
-      const updated = await invoke('setImpactStatus', {
-        issueKey,
-        kind,
-        id,
-        status,
-      });
+      const updated = applies
+        ? await invoke('applyFix', { issueKey, pageId: id })
+        : await invoke('setImpactStatus', { issueKey, kind, id, status });
       setRecord(updated);
     } catch (e) {
-      setError(String(e));
+      setActionError(String(e));
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -143,6 +150,11 @@ const App = () => {
       <Text>
         {openDocs} of {docs.length} pages waiting for your review
       </Text>
+            {actionError && (
+        <SectionMessage title="Could not apply that fix" appearance="error">
+          <Text>{actionError}</Text>
+        </SectionMessage>
+      )}
       <Tabs id="ripple-tabs">
         <TabList>
           <Tab>Docs ({docs.length})</Tab>
@@ -155,6 +167,7 @@ const App = () => {
               <DocImpactCard
                 key={impact.pageId}
                 impact={impact}
+                busy={busyId === impact.pageId}
                 onSetStatus={(status) =>
                   setStatus('doc', impact.pageId, status)
                 }
