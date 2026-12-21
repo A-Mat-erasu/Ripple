@@ -1,7 +1,7 @@
 // One outdated-doc finding: the old sentence, the suggested fix, and the
 // evidence. Person B owns this. This is the "hero" visual of the app.
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Button,
   ButtonGroup,
@@ -15,7 +15,6 @@ import {
   Text,
 } from '@forge/react';
 
-// Maps a status to a Lozenge colour.
 const STATUS_APPEARANCE = {
   open: 'inprogress',
   approved: 'success',
@@ -23,56 +22,80 @@ const STATUS_APPEARANCE = {
   dismissed: 'default',
 };
 
-// Friendly labels shown to the user.
 const STATUS_LABEL = {
   open: 'Needs review',
   approved: 'Approved',
-  applied: 'Applied',
+  applied: 'Applied to page',
   dismissed: 'Dismissed',
 };
 
-const DocImpactCard = ({ impact, onSetStatus }) => (
-  <Stack space="space.100">
-    <Inline space="space.100" alignBlock="center">
-      <Strong>{impact.pageTitle}</Strong>
-      <Lozenge appearance={STATUS_APPEARANCE[impact.status] ?? 'default'}>
-        {STATUS_LABEL[impact.status] ?? impact.status}
-      </Lozenge>
-    </Inline>
+const DocImpactCard = ({ impact, busy, onSetStatus }) => {
+  // Open cards start expanded. Reviewed cards start collapsed.
+  const [expanded, setExpanded] = useState(impact.status === 'open');
 
-    {/* Red box: what the page says now. */}
-    <SectionMessage title="Page currently says" appearance="error">
-      <Text>
-        <Strike>{impact.oldText}</Strike>
-      </Text>
-    </SectionMessage>
+  // Collapse once the status really changes, not before.
+  useEffect(() => {
+    if (impact.status !== 'open') setExpanded(false);
+  }, [impact.status]);
 
-    {/* Green box: what Ripple suggests instead. */}
-    <SectionMessage title="Suggested fix" appearance="success">
-      <Text>
-        <Strong>{impact.suggestedText}</Strong>
-      </Text>
-    </SectionMessage>
-
-    <Text>Evidence from the ticket: {impact.evidence}</Text>
-
-    <Inline space="space.200" alignBlock="center">
-      <Link href={impact.pageUrl} openNewTab>
-        Open page
-      </Link>
-      {impact.status === 'open' && (
-        <ButtonGroup>
-          <Button
-            appearance="primary"
-            onClick={() => onSetStatus('approved')}
-          >
-            Approve fix
+  return (
+    <Stack space="space.100">
+      <Inline space="space.100" alignBlock="center">
+        <Strong>{impact.pageTitle}</Strong>
+        <Lozenge appearance={STATUS_APPEARANCE[impact.status] ?? 'default'}>
+          {STATUS_LABEL[impact.status] ?? impact.status}
+        </Lozenge>
+        {impact.status !== 'open' && (
+          <Button appearance="subtle" onClick={() => setExpanded(!expanded)}>
+            {expanded ? 'Hide details' : 'Show details'}
           </Button>
-          <Button onClick={() => onSetStatus('dismissed')}>Dismiss</Button>
-        </ButtonGroup>
+        )}
+      </Inline>
+
+      {expanded && (
+        <Stack space="space.100">
+          <SectionMessage title="Page currently says" appearance="warning">
+            <Text>
+              <Strike>{impact.oldText}</Strike>
+            </Text>
+          </SectionMessage>
+
+          <SectionMessage title="Suggested fix" appearance="success">
+            <Text>
+              <Strong>{impact.suggestedText}</Strong>
+            </Text>
+          </SectionMessage>
+
+          <Text>Evidence from the ticket: {impact.evidence}</Text>
+
+          <Inline space="space.200" alignBlock="center">
+            {impact.pageUrl && (
+              <Link href={impact.pageUrl} openNewTab>
+                Open page
+              </Link>
+            )}
+            {impact.status === 'open' && (
+              <ButtonGroup>
+                <Button
+                  appearance="primary"
+                  isDisabled={busy}
+                  onClick={() => onSetStatus('approved')}
+                >
+                  {busy ? 'Applying...' : 'Approve and apply'}
+                </Button>
+                <Button
+                  isDisabled={busy}
+                  onClick={() => onSetStatus('dismissed')}
+                >
+                  Dismiss
+                </Button>
+              </ButtonGroup>
+            )}
+          </Inline>
+        </Stack>
       )}
-    </Inline>
-  </Stack>
-);
+    </Stack>
+  );
+};
 
 export default DocImpactCard;
