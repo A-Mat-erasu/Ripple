@@ -1,5 +1,5 @@
 // Resolver functions: the backend calls the panel makes with `invoke(...)`.
-// Person A owns this file.
+
 
 import Resolver from '@forge/resolver';
 import { applyDocFix, applyIssueLink } from '../services/apply';
