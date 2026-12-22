@@ -1,5 +1,5 @@
 // One outdated-doc finding: the old sentence, the suggested fix, and the
-// evidence. Person B owns this. This is the "hero" visual of the app.
+// evidence. 
 
 import React, { useEffect, useState } from 'react';
 import {
