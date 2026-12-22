@@ -30,6 +30,7 @@ modules:
         # Ignore events caused by this app itself so we never loop.
         ignoreSelf: true
 
+
   function:
     - key: resolver
       handler: index.handler
@@ -44,6 +45,8 @@ permissions:
   scopes:
     # Read issues (used from phase 2 when we gather context).
     - read:jira-work
+    # Create issue links when a dependency is accepted.
+    - write:jira-work
     # Read confluence data 
     - read:page:confluence
     - read:user:confluence

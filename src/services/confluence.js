@@ -47,7 +47,7 @@ function htmlToText(html = '') {
 // Runs one CQL text search per term and merges the results. A page that matches
 // more terms ranks higher. Returns the top `cap` as [{ id, title, score }].
 // Recall matters more than precision here: the judge step removes wrong pages.
-export async function searchPages(terms, perQuery = 10, cap = 8) {
+export async function searchPages(terms, perQuery = 10, cap = 12) {
   const found = new Map();
 
   for (const term of terms) {
@@ -105,7 +105,7 @@ const escapeHtml = (s) =>
 // Replaces one sentence in a page and saves it as a new version.
 export async function replaceInPage(pageId, oldText, newText) {
   const res = await api
-    .asApp()
+    .asUser()
     .requestConfluence(route`/wiki/api/v2/pages/${pageId}?body-format=storage`);
   if (!res.ok) throw new Error(`Could not read page ${pageId}: HTTP ${res.status}`);
   const page = await res.json();
@@ -125,7 +125,7 @@ export async function replaceInPage(pageId, oldText, newText) {
   }
   const updated = html.replace(from, () => to);
 
-  const put = await api.asApp().requestConfluence(
+  const put = await api.asUser().requestConfluence(
     route`/wiki/api/v2/pages/${pageId}`,
     {
       method: 'PUT',

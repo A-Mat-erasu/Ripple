@@ -3,7 +3,6 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import ForgeReconciler, {
-  Button,
   Heading,
   SectionMessage,
   Stack,
@@ -69,7 +68,7 @@ const App = () => {
   // Approve or dismiss one item. Approving a doc edits the real page.
   const setStatus = async (kind, id, status) => {
     setActionError(null);
-    const applies = kind === 'doc' && status === 'approved';
+    const applies = status === 'approved';
 
     if (USE_MOCK) {
       setRecord((current) =>
@@ -79,9 +78,14 @@ const App = () => {
     }
     setBusyId(id);
     try {
-      const updated = applies
-        ? await invoke('applyFix', { issueKey, pageId: id })
-        : await invoke('setImpactStatus', { issueKey, kind, id, status });
+      let updated;
+      if (!applies) {
+        updated = await invoke('setImpactStatus', { issueKey, kind, id, status });
+      } else if (kind === 'doc') {
+        updated = await invoke('applyFix', { issueKey, pageId: id });
+      } else {
+        updated = await invoke('applyLink', { issueKey, dependentKey: id });
+      }
       setRecord(updated);
     } catch (e) {
       setActionError(String(e));
@@ -91,13 +95,13 @@ const App = () => {
   };
 
   // DEV ONLY: create a sample record. Remove before the demo.
-  const seedSample = async () => {
-    try {
-      setRecord(await invoke('seedSampleImpact', { issueKey }));
-    } catch (e) {
-      setError(String(e));
-    }
-  };
+  // const seedSample = async () => {
+  //   try {
+  //     setRecord(await invoke('seedSampleImpact', { issueKey }));
+  //   } catch (e) {
+  //     setError(String(e));
+  //   }
+  // };
 
   if (!context) {
     return <Text>Ripple is starting...</Text>;
@@ -135,8 +139,6 @@ const App = () => {
           When this issue is resolved or changes scope, Ripple lists the docs
           and issues it touches here.
         </Text>
-        {/* Dev helper. Remove before the demo. */}
-        <Button onClick={seedSample}>Create sample impact (dev only)</Button>
       </Stack>
     );
   }
@@ -182,6 +184,8 @@ const App = () => {
               <IssueImpactCard
                 key={impact.issueKey}
                 impact={impact}
+                sourceKey={record.sourceIssueKey}
+                busy={busyId === impact.issueKey}
                 onSetStatus={(status) =>
                   setStatus('issue', impact.issueKey, status)
                 }

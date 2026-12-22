@@ -3,7 +3,7 @@ import { searchPages, getPage } from './confluence';
 import { askClaude, parseJson } from './llm';
 
 const PHRASE_SYSTEM = `You help find Confluence pages that may describe behaviour a Jira ticket is changing.
-Read the ticket and return ONLY a JSON array of 6 to 10 search terms.
+Read the ticket and return ONLY a JSON array of 8 to 12 search terms.
 Rules:
 - Each term is ONE word (or a number). These are searched one at a time, so never write phrases.
 - Include the old and new numbers or values as separate terms (for example "50" and "100").
@@ -16,7 +16,7 @@ export async function gatherCandidates(issueKey) {
   const raw = await askClaude(PHRASE_SYSTEM, issue.fullText, 400);
   const parsed = parseJson(raw);
   let phrases = Array.isArray(parsed)
-    ? parsed.filter((p) => typeof p === 'string').slice(0, 10)
+    ? parsed.filter((p) => typeof p === 'string').slice(0, 12)
     : [];
   if (phrases.length === 0) phrases = [issue.summary];
 

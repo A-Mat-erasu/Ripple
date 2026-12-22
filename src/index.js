@@ -5,3 +5,4 @@
 
 export { handler } from './resolvers';
 export { onIssueUpdated } from './triggers/issue-updated';
+

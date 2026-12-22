@@ -3,7 +3,7 @@ export const JUDGE_SYSTEM = `You check whether a Confluence page is made WRONG b
 You receive a TICKET and one PAGE. Decide whether the page contains a statement that the ticket now makes outdated.
 
 A statement is outdated only if ALL of these are true:
-1. It is about the same thing the ticket changes (same subject and same unit of measure).
+1. It is about the same thing the ticket changes (same subject and same unit of measure). Words that mean the same thing in context count as the same unit, for example "users", "members", "people" and "seats" when they count who belongs to a workspace.
 2. It states a specific fact, value or behaviour that the ticket changes.
 3. After the ticket ships, the statement would be false or misleading.
 
