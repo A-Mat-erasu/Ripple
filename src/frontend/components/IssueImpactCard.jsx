@@ -14,10 +14,11 @@ import {
 const STATUS_APPEARANCE = {
   open: 'inprogress',
   approved: 'success',
+  applied: 'success',
   dismissed: 'default',
 };
 
-const IssueImpactCard = ({ impact, onSetStatus }) => (
+const IssueImpactCard = ({ impact, busy, sourceKey, onSetStatus }) => (
   <Stack space="space.100">
     <Inline space="space.100" alignBlock="center">
       <Strong>{impact.issueKey}</Strong>
@@ -26,11 +27,12 @@ const IssueImpactCard = ({ impact, onSetStatus }) => (
       </Lozenge>
     </Inline>
     <Text>{impact.summary}</Text>
+    {impact.owner && <Text>Owner: {impact.owner}</Text>}
     <Text>Why: {impact.reason}</Text>
-    <Text>Suggested link: {impact.suggestedLink}</Text>
+    <Text>Suggested link: {impact.issueKey} {impact.suggestedLink} {sourceKey}</Text>
     {impact.status === 'open' && (
       <ButtonGroup>
-        <Button appearance="primary" onClick={() => onSetStatus('approved')}>
+        <Button appearance="primary" isDisabled={busy} onClick={() => onSetStatus('approved')}>
           Accept link
         </Button>
         <Button onClick={() => onSetStatus('dismissed')}>Dismiss</Button>

@@ -17,33 +17,33 @@ export function keyFor(issueKey) {
  * Builds a hard-coded sample record. Phase 1 only: from phase 2 onwards the
  * AI "judge" step produces the real contents.
  */
-export function buildSampleImpact(issueKey, changeType = 'resolved') {
-  return {
-    sourceIssueKey: issueKey,
-    changeType,
-    createdAt: new Date().toISOString(),
-    docImpacts: [
-      {
-        pageId: '1000001',
-        pageTitle: 'Plan limits and pricing',
-        pageUrl: 'https://example.atlassian.net/wiki/spaces/DOCS/pages/1000001',
-        oldText: 'Each workspace can have up to 50 users.',
-        evidence: `${issueKey} raises the workspace limit from 50 to 100 users.`,
-        suggestedText: 'Each workspace can have up to 100 users.',
-        status: 'open',
-      },
-    ],
-    issueImpacts: [
-      {
-        issueKey: 'PROJ-99',
-        summary: 'Onboarding wizard (assumes max 50 users)',
-        reason: 'Depends on the user limit this change modifies.',
-        suggestedLink: 'is blocked by',
-        status: 'open',
-      },
-    ],
-  };
-}
+// export function buildSampleImpact(issueKey, changeType = 'resolved') {
+//   return {
+//     sourceIssueKey: issueKey,
+//     changeType,
+//     createdAt: new Date().toISOString(),
+//     docImpacts: [
+//       {
+//         pageId: '1000001',
+//         pageTitle: 'Plan limits and pricing',
+//         pageUrl: 'https://example.atlassian.net/wiki/spaces/DOCS/pages/1000001',
+//         oldText: 'Each workspace can have up to 50 users.',
+//         evidence: `${issueKey} raises the workspace limit from 50 to 100 users.`,
+//         suggestedText: 'Each workspace can have up to 100 users.',
+//         status: 'open',
+//       },
+//     ],
+//     issueImpacts: [
+//       {
+//         issueKey: 'PROJ-99',
+//         summary: 'Onboarding wizard (assumes max 50 users)',
+//         reason: 'Depends on the user limit this change modifies.',
+//         suggestedLink: 'is blocked by',
+//         status: 'open',
+//       },
+//     ],
+//   };
+// }
 
 export async function saveImpact(record) {
   await kvs.set(keyFor(record.sourceIssueKey), record);

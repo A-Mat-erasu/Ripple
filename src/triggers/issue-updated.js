@@ -7,6 +7,7 @@
 import { saveImpact } from '../services/impact';
 import { gatherCandidates } from '../services/gather';
 import { judgePages } from '../services/judge';
+import { findIssueImpacts } from '../services/dependencies';
 
 function wasResolved(event) {
   const items = event.changelog?.items ?? [];
@@ -44,14 +45,21 @@ export async function onIssueUpdated(event) {
       'ripple: page urls',
       JSON.stringify(pages.map((p) => `${p.pageTitle} -> ${p.pageUrl}`))
     );
-    const docImpacts = await judgePages(issue, pages);
+    // Run both checks together. A failed dependency check must not lose the docs.
+    const [docImpacts, issueImpacts] = await Promise.all([
+      judgePages(issue, pages),
+      findIssueImpacts(issue).catch((e) => {
+        console.error(`ripple: dependency check failed: ${e.message}`);
+        return [];
+      }),
+    ]);
 
     await saveImpact({
       sourceIssueKey: issueKey,
       changeType: 'resolved',
       createdAt: new Date().toISOString(),
       docImpacts,
-      issueImpacts: [], // filled in phase 4
+      issueImpacts,
     });
     console.log(
       `ripple: stored ${docImpacts.length} doc impact(s) for ${issueKey} in ${

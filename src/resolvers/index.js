@@ -2,7 +2,7 @@
 // Person A owns this file.
 
 import Resolver from '@forge/resolver';
-import { replaceInPage } from '../services/confluence';
+import { applyDocFix, applyIssueLink } from '../services/apply';
 import {
   buildSampleImpact,
   getImpact,
@@ -21,9 +21,9 @@ resolver.define('getImpact', async ({ payload }) => {
 // DEV HELPER: create a sample record immediately instead of waiting for the
 // trigger (events can take minutes). Remove before submission.
 // payload: { issueKey }  ->  ImpactRecord
-resolver.define('seedSampleImpact', async ({ payload }) => {
-  return saveImpact(buildSampleImpact(payload.issueKey));
-});
+// resolver.define('seedSampleImpact', async ({ payload }) => {
+//   return saveImpact(buildSampleImpact(payload.issueKey));
+// });
 
 // Approve or dismiss one impact. Phase 1 only records the decision.
 // payload: { issueKey, kind: 'doc' | 'issue', id, status: 'approved' | 'dismissed' | 'open' }
@@ -34,14 +34,13 @@ resolver.define('setImpactStatus', async ({ payload }) => {
 });
 
 // Approve a doc fix: edit the Confluence page, then mark the impact applied.
-// payload: { issueKey, pageId }  ->  updated ImpactRecord
 resolver.define('applyFix', async ({ payload }) => {
-  const { issueKey, pageId } = payload;
-  const record = await getImpact(issueKey);
-  const impact = record?.docImpacts?.find((d) => d.pageId === pageId);
-  if (!impact) throw new Error('Impact not found');
-  await replaceInPage(pageId, impact.oldText, impact.suggestedText);
-  return setImpactStatus(issueKey, 'doc', pageId, 'applied');
+  return applyDocFix(payload.issueKey, payload.pageId);
+});
+
+// Accept a dependency: create the Jira link, then mark the impact applied.
+resolver.define('applyLink', async ({ payload }) => {
+  return applyIssueLink(payload.issueKey, payload.dependentKey);
 });
 
 export const handler = resolver.getDefinitions();
