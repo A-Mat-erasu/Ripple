@@ -1,4 +1,4 @@
-// One at-risk / dependent issue. Person B owns this. Phase 4 builds on it.
+// One at-risk / dependent issue. 
 
 import React from 'react';
 import {
