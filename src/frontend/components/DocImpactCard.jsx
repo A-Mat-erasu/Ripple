@@ -45,6 +45,7 @@ const DocImpactCard = ({ impact, busy, onSetStatus }) => {
         <Lozenge appearance={STATUS_APPEARANCE[impact.status] ?? 'default'}>
           {STATUS_LABEL[impact.status] ?? impact.status}
         </Lozenge>
+        {impact.spaceName && <Text>Space: {impact.spaceName}</Text>}
         {impact.status !== 'open' && (
           <Button appearance="subtle" onClick={() => setExpanded(!expanded)}>
             {expanded ? 'Hide details' : 'Show details'}

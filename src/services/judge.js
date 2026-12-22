@@ -66,6 +66,7 @@ async function judgePage(issue, page) {
     pageId: page.pageId,
     pageTitle: page.pageTitle,
     pageUrl: page.pageUrl,
+    spaceName: page.spaceName,
     oldText: oldText.trim(),
     evidence: evidence.trim(),
     suggestedText: suggestedText.trim(),

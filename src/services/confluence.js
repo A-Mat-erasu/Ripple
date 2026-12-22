@@ -89,11 +89,30 @@ export async function getPage(pageId) {
     .requestConfluence(route`/wiki/api/v2/pages/${pageId}?body-format=storage`);
   if (!res.ok) throw new Error(`Could not read page ${pageId}: HTTP ${res.status}`);
   const page = await res.json();
+    // Look up the space name so people can tell same-titled pages apart.
+    // Space key from the page address, e.g. /spaces/RT/pages/123/Title
+  const spaceKey = page._links?.webui?.match(/\/spaces\/([^/]+)\//)?.[1] || '';
+
+  // Try for the friendly space name, and fall back to the key.
+  let spaceName = '';
+  try {
+    const spaceRes = await api
+      .asApp()
+      .requestConfluence(route`/wiki/api/v2/spaces/${page.spaceId}`);
+    if (spaceRes.ok) {
+      spaceName = (await spaceRes.json()).name || '';
+    } else {
+      console.warn(`ripple: space lookup for page ${pageId} failed: HTTP ${spaceRes.status}`);
+    }
+  } catch (e) {
+    console.warn(`ripple: could not read space for page ${pageId}: ${e.message}`);
+  }
   const base = page._links?.base;
   const webui = page._links?.webui;
   return {
     pageId,
     pageTitle: page.title,
+    spaceName: spaceName || spaceKey,
     pageUrl: base && webui ? `${base}${webui}` : '',
     text: htmlToText(page.body?.storage?.value),
   };
