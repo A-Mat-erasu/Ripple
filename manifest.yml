@@ -1,7 +1,7 @@
 modules:
   # ---------------------------------------------------------------------------
-  # UI: the "Ripple" panel on every Jira issue. Person B owns the screen
-  # (src/frontend). The panel asks the resolver below for data.
+  # UI: the "Ripple" panel on every Jira issue.
+  # The panel asks the resolver below for data.
   # ---------------------------------------------------------------------------
   jira:issuePanel:
     - key: ripple-issue-panel
@@ -17,8 +17,8 @@ modules:
       model:
         - claude
   # ---------------------------------------------------------------------------
-  # TRIGGER: runs when a Jira issue is updated. Person A owns the logic
-  # (src/triggers). Phase 1 only reacts to resolutions and stores a sample
+  # TRIGGER: runs when a Jira issue is updated.
+  # Phase 1 only reacts to resolutions and stores a sample
   # record. Events can take up to ~3 minutes to arrive.
   # ---------------------------------------------------------------------------
   trigger:
