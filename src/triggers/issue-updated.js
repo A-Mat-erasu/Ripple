@@ -1,4 +1,4 @@
-// Runs whenever a Jira issue is updated. Person A owns this file.
+// Runs whenever a Jira issue is updated. 
 //
 // Forge calls the exported function with (event, context). The shape of
 // `event` for avi:jira:updated:issue is described in the Forge docs:
